@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Sign Recognition — research prototype</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="kicker">Deep Learning Applications · Milestone 3</p>
+      <h1>Weather-Robust Traffic Sign Recognition</h1>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+    <section class="purpose">
+      <h2>What this system is for</h2>
+      <p>{{ purpose }}</p>
+      <p class="meta">Model: {{ cfg.model_name }} · input {{ cfg.image_size }}×{{ cfg.image_size }} px ·
+        validation accuracy {{ '%.1f' % (cfg.validation_accuracy * 100) if cfg.validation_accuracy is defined else 'n/a' }}% ·
+        macro F1 {{ '%.3f' % cfg.validation_macro_f1 if cfg.validation_macro_f1 is defined else 'n/a' }}</p>
+    </section>
+  </main>
+</body>
+</html>
