@@ -1,0 +1,13 @@
+# Normalise text files; keep Windows line endings for Windows scripts.
+* text=auto
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Never alter binary files (model weights, images, archives).
+*.pt binary
+*.pth binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ppm binary
+*.zip binary

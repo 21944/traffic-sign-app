@@ -18,19 +18,28 @@ A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign 
 | `model/` | Artefacts exported from Colab: `resnet18_gtsrb.pt` (weights), `config.json`, `labels.json`. |
 | `parity/` | Three validation images and the notebook's probabilities for them (`notebook_probs.json`). |
 | `unseen/` | Images that are **not** from GTSRB, used to test the app on new inputs. |
-| `scripts/` | `parity_check.py`, `time_inference.py`, `run_unseen.py`. |
+| `scripts/` | `run_all_checks.py` (runs everything below and saves it in `results/`), `parity_check.py`, `time_inference.py`, `run_unseen.py`. |
 | `tests/` | `pytest` tests for valid and invalid inputs. |
-| `Milestone3_Export.ipynb` | Colab notebook that re-creates the selected Milestone 2 model (same split, seed and settings) and exports the artefacts. The Milestone 2 notebook itself is unchanged. |
+| `notebooks/` | `Milestone3_Export.ipynb`: Colab notebook that re-creates the selected Milestone 2 model (same split, seed and settings) and exports the artefacts. The Milestone 2 notebook itself is unchanged. |
+| `results/` | Testing evidence written by `scripts/run_all_checks.py` (tests, parity, unseen inputs, CPU timing, summary) and the interface screenshots. |
+| `Start Traffic Sign App.bat`, `start_app.ps1`, `stop_app.ps1`, `Stop Traffic Sign App.bat` | Windows one-click launcher: first run creates `.venv` and installs packages, then starts the app and opens the browser. |
+| `.devcontainer/` | GitHub Codespaces setup, so the app can be run in the browser without installing anything. |
 
 ## 1. Export the model from Colab (once)
 
-1. Open `Milestone3_Export.ipynb` in Colab: [open in Colab](https://colab.research.google.com/github/21944/traffic-sign-app/blob/main/Milestone3_Export.ipynb), then select **Runtime → Change runtime type → T4 GPU**.
+1. Open `notebooks/Milestone3_Export.ipynb` in Colab: [open in Colab](https://colab.research.google.com/github/21944/traffic-sign-app/blob/main/notebooks/Milestone3_Export.ipynb), then select **Runtime → Change runtime type → T4 GPU**.
 2. Run **Runtime → Run all** (about 5 minutes). It downloads `milestone3_export.zip`.
 3. Unzip it into this repository so that `model/` and `parity/` are filled in.
 
 ## 2. How to run it
 
 Requires Python 3.10 or newer.
+
+**Windows, one click:** double-click `Start Traffic Sign App.bat`. The first run creates `.venv` and installs the packages (a few minutes); after that it starts in seconds and opens the browser. Double-click `Stop Traffic Sign App.bat` to stop it.
+
+**GitHub Codespaces (no installation):** on the repository page choose **Code → Codespaces → Create codespace on main**, wait for the setup to finish, then run `python app.py` in the terminal and open the forwarded port 5000.
+
+**Manual, any operating system:**
 
 **macOS / Linux**
 ```bash
@@ -55,6 +64,14 @@ python app.py
 Then open **http://127.0.0.1:5000** in a browser.
 
 ## 3. Testing
+
+One command runs every check and saves the evidence in `results/`:
+
+```bash
+python scripts/run_all_checks.py
+```
+
+Or run them one by one:
 
 ```bash
 python -m pytest -v                 # valid and invalid inputs (wrong type, empty, corrupt, tiny, too large)
