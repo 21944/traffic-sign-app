@@ -1,6 +1,6 @@
 # Invalid and valid inputs (pytest)
 # Command: python -m pytest -v tests
-# Run: 2026-12-12 21:41
+# Run: 2026-12-12 22:05
 
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
@@ -25,4 +25,4 @@ tests/test_app.py::test_no_file_selected PASSED                          [ 86%]
 tests/test_app.py::test_invalid_input_on_html_route_shows_message PASSED [ 93%]
 tests/test_app.py::test_oversized_upload_returns_413 PASSED              [100%]
 
-============================== 15 passed in 3.23s ==============================
+============================== 15 passed in 3.37s ==============================

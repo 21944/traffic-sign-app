@@ -1,6 +1,6 @@
 # Parity: notebook vs app
 # Command: python scripts/parity_check.py
-# Run: 2026-12-12 21:41
+# Run: 2026-12-12 22:05
 
 Image                        True  Class  Notebook       App    |diff|  Match@3dp
 ----------------------------------------------------------------------------------

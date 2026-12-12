@@ -1,5 +1,10 @@
 # Unseen inputs (not from GTSRB)
 # Command: python scripts/run_unseen.py
-# Run: 2026-12-12 21:41
+# Run: 2026-12-12 22:05
 
-No files in unseen/. Add at least three images that are not from GTSRB.
+File                              Prediction                                  Conf.  2nd choice
+--------------------------------------------------------------------------------------------------------------
+give_way_drawn.png                13 Yield                                    0.996  31 Wild animals crossing (0.000)
+no_entry_drawn.png                17 No entry                                 0.991  13 Yield (0.001)
+speed_limit_50_drawn.png          2 Speed limit (50km/h)                      0.278  1 Speed limit (30km/h) (0.259)  (low confidence)
+stop_sign_drawn.png               14 Stop                                     0.996  7 Speed limit (100km/h) (0.001)

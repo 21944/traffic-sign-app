@@ -1,9 +1,9 @@
 # CPU time for one prediction
 # Command: python scripts/time_inference.py
-# Run: 2026-12-12 21:41
+# Run: 2026-12-12 22:05
 
 Machine       : Linux 6.8.0-1070-azure | x86_64
 Python/Torch  : 3.11.18 / 2.15.0+cpu | CPU threads: 2
 Image         : parity_1_class01.png (70x68 px)
 Model load    : 0.17 s (once, at app start-up)
-Prediction    : median 9.9 ms | mean 10.4 ms | 95th pct 12.6 ms | min 9.7 ms  (100 runs)
+Prediction    : median 9.9 ms | mean 10.2 ms | 95th pct 12.1 ms | min 9.7 ms  (100 runs)
