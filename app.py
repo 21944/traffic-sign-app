@@ -5,6 +5,7 @@ Routes
   POST /predict      HTML result page (used by the browser form)
   POST /api/predict  JSON result (used by the parity check and tests)
   GET  /health       simple liveness check
+  GET  /signal       Traffic Signal Testing Dashboard (routes in signal_dashboard.py)
 
 This file only handles HTTP: reading the upload, calling inference.py and
 rendering the response. It never touches PyTorch directly.
@@ -18,6 +19,7 @@ import os
 from flask import Flask, jsonify, render_template, request
 
 from inference import DEFAULT_MODEL_DIR, InvalidInputError, TrafficSignClassifier, load_image
+from signal_dashboard import signal_bp
 
 MAX_UPLOAD_MB = 5
 
@@ -34,6 +36,7 @@ def create_app(model_dir=None) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_MB * 1024 * 1024
     classifier = TrafficSignClassifier(model_dir or os.environ.get("MODEL_DIR", DEFAULT_MODEL_DIR))
     app.config["CLASSIFIER"] = classifier
+    app.register_blueprint(signal_bp)   # Traffic Signal Testing Dashboard at /signal
 
     def read_upload():
         """Return (PIL image, raw bytes) or raise InvalidInputError."""
