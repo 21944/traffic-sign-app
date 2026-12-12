@@ -1,0 +1,13 @@
+{
+  "name": "Traffic Sign Recognition (Flask + PyTorch CPU)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "postCreateCommand": "pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision && pip install -r requirements.txt",
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": { "label": "Traffic sign app", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] },
+    "vscode": { "extensions": ["ms-python.python", "ms-toolsai.jupyter"] }
+  }
+}
