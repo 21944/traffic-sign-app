@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic Signal Testing Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='signal.css') }}" rel="stylesheet">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+<header class="topbar">
+  <div class="container-xxl d-flex align-items-center justify-content-between gap-3 flex-wrap">
+    <div class="d-flex align-items-center gap-3">
+      <div class="logo"><i class="bi bi-stoplights-fill"></i></div>
+      <div>
+        <h1 class="title">Traffic Signal Testing Dashboard</h1>
+        <div class="subtitle">Automated sequence &amp; timing validation · RED → GREEN → YELLOW → RED</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Connecting…</span></div>
+      <div class="clock"><i class="bi bi-calendar3"></i><span id="clockDate">—</span><i class="bi bi-clock ms-2"></i><span id="clockTime">—</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="container-xxl py-4">
+  <div class="row g-4">
+    <!-- A. Simulator -->
+    <section class="col-lg-4">
+      <div class="panel h-100 sim">
+        <div class="panel-head"><i class="bi bi-cpu"></i> Traffic Signal Simulator <span class="mode-badge ms-auto" id="modeBadge">IDLE</span></div>
+        <div class="d-flex justify-content-center align-items-center gap-4 flex-wrap py-2">
+          <div class="pole">
+            <div class="housing">
+              <div class="visor"></div><div class="lamp red" id="lampRED"></div>
+              <div class="visor"></div><div class="lamp yellow" id="lampYELLOW"></div>
+              <div class="visor"></div><div class="lamp green" id="lampGREEN"></div>
+            </div>
+            <div class="stem"></div>
+          </div>
+          <div class="readout">
+            <div class="label">Current signal</div>
+            <div class="signal-name" id="signalName">RED</div>
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" class="ring">
+                <circle cx="60" cy="60" r="52" class="ring-bg"/>
+                <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
+              </svg>
+              <div class="ring-text"><span id="countdown">--</span><small>seconds</small></div>
+            </div>
+            <div class="next">Next: <b id="nextLight">GREEN</b></div>
+          </div>
+        </div>
+        <div class="seq" id="seqBar">
+          <div class="seq-step" data-l="RED"><span class="sw red"></span>RED<small>10 s</small></div>
+          <i class="bi bi-arrow-right"></i>
+          <div class="seq-step" data-l="GREEN"><span class="sw green"></span>GREEN<small>10 s</small></div>
+          <i class="bi bi-arrow-right"></i>
+          <div class="seq-step" data-l="YELLOW"><span class="sw yellow"></span>YELLOW<small>3 s</small></div>
+          <i class="bi bi-arrow-repeat"></i>
+        </div>
+      </div>
+    </section>
+
+    <div class="col-lg-8">
+      <div class="row g-4">
+        <!-- C. Statistics -->
+        <section class="col-12">
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><div class="stat"><i class="bi bi-arrow-repeat"></i><div class="v" id="stCycles">0</div><div class="k">Total test cycles</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat ok"><i class="bi bi-check2-circle"></i><div class="v" id="stPassed">0</div><div class="k">Successful tests</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat bad"><i class="bi bi-x-octagon"></i><div class="v" id="stFailed">0</div><div class="k">Failed tests</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat"><i class="bi bi-lightning-charge"></i><div class="v" id="stResp">—</div><div class="k">Avg response (ms)</div></div></div>
+          </div>
+        </section>
+
+        <!-- B. Controls -->
+        <section class="col-md-6">
+          <div class="panel h-100">
+            <div class="panel-head"><i class="bi bi-sliders"></i> Testing Controls</div>
+            <div class="d-grid gap-2 mb-3">
+              <button class="btn-g start" id="btnStart"><i class="bi bi-play-fill"></i> Start Test</button>
+              <div class="d-flex gap-2">
+                <button class="btn-g stop flex-fill" id="btnStop"><i class="bi bi-stop-fill"></i> Stop Test</button>
+                <button class="btn-g reset flex-fill" id="btnReset"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+              </div>
+            </div>
+            <div class="sublabel">Manual control <span id="manualHint"></span></div>
+            <div class="d-flex gap-2">
+              <button class="btn-m red" data-light="RED"><span></span>Red</button>
+              <button class="btn-m yellow" data-light="YELLOW"><span></span>Yellow</button>
+              <button class="btn-m green" data-light="GREEN"><span></span>Green</button>
+            </div>
+            <div class="hint mt-3"><i class="bi bi-info-circle"></i> Manual changes are validated too: skipping YELLOW (GREEN → RED) is recorded as a failed test.</div>
+          </div>
+        </section>
+
+        <!-- Pass rate + response chart -->
+        <section class="col-md-6">
+          <div class="panel h-100">
+            <div class="panel-head"><i class="bi bi-graph-up"></i> Test Results <span class="verdict ms-auto" id="verdict">NO TESTS</span></div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="donut-wrap"><canvas id="donut"></canvas><div class="donut-c"><b id="passRate">—</b><small>pass rate</small></div></div>
+              <div class="flex-fill chart-line"><canvas id="respChart"></canvas></div>
+            </div>
+            <div class="checks" id="checkList"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- D. Activity Log -->
+    <section class="col-lg-7">
+      <div class="panel">
+        <div class="panel-head"><i class="bi bi-journal-text"></i> Activity Log <span class="ms-auto count" id="logCount">0 events</span></div>
+        <div class="log" id="log"></div>
+      </div>
+    </section>
+
+    <!-- Final report -->
+    <section class="col-lg-5">
+      <div class="panel report" id="report">
+        <div class="panel-head"><i class="bi bi-clipboard2-data"></i> Final Testing Report</div>
+        <div id="reportBody" class="empty">Stop a test to generate the final report.</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast-zone" id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='signal.js') }}"></script>
+</body>
+</html>
