@@ -1,0 +1,5 @@
+# Unseen inputs (not from GTSRB)
+# Command: python scripts/run_unseen.py
+# Run: 2026-12-12 21:41
+
+No files in unseen/. Add at least three images that are not from GTSRB.

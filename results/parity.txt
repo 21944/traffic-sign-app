@@ -1,0 +1,22 @@
+# Parity: notebook vs app
+# Command: python scripts/parity_check.py
+# Run: 2026-12-12 21:41
+
+Image                        True  Class  Notebook       App    |diff|  Match@3dp
+----------------------------------------------------------------------------------
+parity_1_class01.png            1      1    0.9975    0.9975  0.00e+00  yes
+                                       2    0.0009    0.0009  0.00e+00  yes
+                                       5    0.0005    0.0005  0.00e+00  yes
+                            all 43 classes: max |diff| = 0.00e+00, all equal to 3 dp: yes
+----------------------------------------------------------------------------------
+parity_2_class12.png           12     12    0.9991    0.9991  0.00e+00  yes
+                                      11    0.0001    0.0001  0.00e+00  yes
+                                      13    0.0000    0.0000  0.00e+00  yes
+                            all 43 classes: max |diff| = 0.00e+00, all equal to 3 dp: yes
+----------------------------------------------------------------------------------
+parity_3_class20.png           20     11    0.3269    0.3269  0.00e+00  yes
+                                      13    0.2998    0.2998  0.00e+00  yes
+                                      26    0.1325    0.1325  0.00e+00  yes
+                            all 43 classes: max |diff| = 0.00e+00, all equal to 3 dp: yes
+----------------------------------------------------------------------------------
+PARITY PASSED
