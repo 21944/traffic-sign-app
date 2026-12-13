@@ -6,140 +6,165 @@
   <title>Weather-Robust Traffic Sign Recognition</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link href="{{ url_for('static', filename='dashboard.css') }}" rel="stylesheet">
 </head>
 <body>
-<header class="topbar">
-  <div class="container-xl d-flex align-items-center gap-3">
-    <div class="sign3d" aria-hidden="true"><div class="sign3d-flip" id="logoFlip"><div class="sign3d-body" id="logoSign" data-sign="stop"><div class="sign3d-back"></div><div class="sign3d-face"><span>STOP</span></div></div></div></div>
-    <div class="me-auto">
-      <h1 class="title">Weather-Robust Traffic Sign Recognition</h1>
-      <div class="subtitle">{{ cfg.model_name }} · GTSRB · {{ cfg.num_classes }} classes · {{ cfg.image_size }}×{{ cfg.image_size }} px · CPU inference</div>
+<div class="shell">
+  <!-- sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="sign3d" aria-hidden="true"><div class="sign3d-flip" id="logoFlip"><div class="sign3d-body" id="logoSign" data-sign="stop"><div class="sign3d-back"></div><div class="sign3d-face"><span>STOP</span></div></div></div></div>
+      <div><div class="brand-name">Sign Recognition</div><div class="brand-sub">Weather-robust · v1.0</div></div>
     </div>
-    <div class="status-pill" id="status"><span class="dot"></span><span id="statusText">Connecting…</span></div>
-    <div class="clock d-none d-md-flex"><i class="bi bi-clock"></i><span id="clock">--:--:--</span></div>
-  </div>
-</header>
-
-<main class="container-xl py-4">
-  <section class="hero mb-3">
-    <div class="hero-text">
-      <div class="eyebrow"><span class="dotlive"></span> Live demo · weather robustness</div>
-      <h2>Reads traffic signs in rain, fog, snow and at night</h2>
-      <p>A ResNet-18 fine-tuned on the 43 German traffic-sign classes of GTSRB, running on CPU. Drop an image below to classify it, or watch the tests run.</p>
-      <div class="chips"><span><i class="bi bi-grid-3x3-gap"></i> {{ cfg.num_classes }} classes</span><span><i class="bi bi-bullseye"></i> {{ '%.1f' % (cfg.validation_accuracy * 100) }}% validation accuracy</span><span><i class="bi bi-lightning-charge"></i> <b id="hMs">~10</b> ms per prediction</span></div>
+    <nav class="nav-list" id="nav">
+      <div class="nav-label">Workspace</div>
+      <a href="#overview" class="active"><i class="bi bi-grid-1x2"></i>Overview</a>
+      <a href="#classify"><i class="bi bi-bullseye"></i>Classify</a>
+      <a href="#tests"><i class="bi bi-clipboard2-check"></i>Model tests</a>
+      <a href="#results"><i class="bi bi-table"></i>Results</a>
+      <a href="#activity"><i class="bi bi-terminal"></i>Activity</a>
+    </nav>
+    <div class="model-card">
+      <div class="nav-label">Model</div>
+      <dl>
+        <dt>Architecture</dt><dd>{{ cfg.model_name }}</dd>
+        <dt>Dataset</dt><dd>GTSRB</dd>
+        <dt>Classes</dt><dd>{{ cfg.num_classes }}</dd>
+        <dt>Input</dt><dd>{{ cfg.image_size }}×{{ cfg.image_size }} px</dd>
+        <dt>Device</dt><dd>CPU</dd>
+      </dl>
     </div>
-    <div class="hero-scene">
-      <canvas id="scene" aria-label="Animated illustration of a road sign in changing weather"></canvas>
-      <div class="scene-tag"><i class="bi" id="sceneIcon"></i> <span id="sceneCond">Clear</span><span class="sep">·</span><span id="sceneSign">Stop</span></div>
-      <small class="scene-note">Illustration</small>
-    </div>
-  </section>
+  </aside>
 
-  <div class="row g-3 mb-3">
-    <div class="col-6 col-lg-2"><div class="stat"><div class="k">Validation accuracy</div><div class="v" id="sAcc">–</div></div></div>
-    <div class="col-6 col-lg-2"><div class="stat"><div class="k">Macro F1</div><div class="v" id="sF1">–</div></div></div>
-    <div class="col-6 col-lg-2"><div class="stat"><div class="k">Checks passed</div><div class="v"><span id="sPass">–</span><small id="sTotal"></small></div></div></div>
-    <div class="col-6 col-lg-2"><div class="stat"><div class="k">CPU time / prediction</div><div class="v"><span id="sMs">–</span><small> ms</small></div></div></div>
-    <div class="col-6 col-lg-2"><div class="stat"><div class="k">Predictions this session</div><div class="v" id="sCount">0</div></div></div>
-    <div class="col-6 col-lg-2"><div class="stat"><div class="k">Confidence threshold</div><div class="v" id="sThr">–</div></div></div>
-  </div>
+  <!-- main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="me-auto">
+        <div class="crumbs">Deep Learning Applications <i class="bi bi-chevron-right"></i> Milestone 3</div>
+        <h1 class="title">Weather-Robust Traffic Sign Recognition</h1>
+      </div>
+      <div class="status-pill" id="status"><span class="dot"></span><span id="statusText">Connecting…</span></div>
+      <div class="clock d-none d-lg-flex"><i class="bi bi-clock"></i><span id="clock">--:--:--</span></div>
+      <button class="btn-primary-x" id="runAll"><i class="bi bi-play-fill"></i> Run all tests</button>
+    </header>
 
-  <div class="row g-3">
-    <!-- classify -->
-    <div class="col-lg-8">
-      <section class="panel h-100">
-        <div class="panel-head"><span>Classify a sign</span></div>
-        <div class="row g-3">
-          <div class="col-md-5">
+    <main class="content">
+      <!-- overview -->
+      <section id="overview" class="section">
+        <div class="kpis">
+          <div class="kpi"><div class="k">Validation accuracy</div><div class="v" id="sAcc">–</div><div class="s">Held-out GTSRB tracks</div></div>
+          <div class="kpi"><div class="k">Macro F1</div><div class="v" id="sF1">–</div><div class="s">Average over 43 classes</div></div>
+          <div class="kpi"><div class="k">Checks passed</div><div class="v"><span id="sPass">–</span><small id="sTotal"></small></div><div class="s">Parity · unseen · invalid · timing</div></div>
+          <div class="kpi"><div class="k">CPU time / prediction</div><div class="v"><span id="sMs">–</span><small> ms</small></div><div class="s">Median of 50 runs</div></div>
+          <div class="kpi"><div class="k">Predictions</div><div class="v" id="sCount">0</div><div class="s">This session</div></div>
+          <div class="kpi"><div class="k">Decision threshold</div><div class="v" id="sThr">–</div><div class="s">Below = Uncertain</div></div>
+        </div>
+        <div class="card hero">
+          <div class="hero-text">
+            <span class="badge-live"><span class="dotlive"></span> Live</span>
+            <h2>Classifies traffic signs across rain, fog, snow and night</h2>
+            <p>ResNet-18 fine-tuned on the 43 German traffic-sign classes of GTSRB and served on CPU. Upload a cropped sign to classify it; the model tests run automatically when this page opens.</p>
+            <div class="chips"><span>{{ cfg.num_classes }} classes</span><span>{{ '%.1f' % (cfg.validation_accuracy * 100) }}% validation accuracy</span><span><b id="hMs">~10</b> ms per prediction</span></div>
+          </div>
+          <div class="hero-scene">
+            <canvas id="scene" aria-label="Animated illustration of a road sign in changing weather"></canvas>
+            <div class="scene-tag"><i class="bi" id="sceneIcon"></i> <span id="sceneCond">Clear</span><span class="sep">·</span><span id="sceneSign">Stop</span></div>
+            <small class="scene-note">Illustration</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- classify -->
+      <section id="classify" class="section">
+        <div class="section-head"><div><h3>Classify</h3><p>Upload one cropped image of a traffic sign. The prediction appears as soon as the model has run.</p></div></div>
+        <div class="grid-classify">
+          <div class="card">
+            <div class="card-head"><span>Input image</span></div>
             <label class="drop" id="drop"><span class="scan-frame"></span><span class="scan-line"></span>
               <input type="file" id="file" accept=".png,.jpg,.jpeg,.ppm,.bmp,.webp" hidden>
               <img id="preview" alt="" hidden>
-              <div id="dropText"><i class="bi bi-cloud-arrow-up"></i><div>Drop an image or <u>browse</u></div><small>PNG, JPG, PPM, BMP, WEBP · max 5 MB</small></div>
+              <div id="dropText"><i class="bi bi-cloud-arrow-up"></i><div><b>Drop an image</b> or <u>browse</u></div><small>PNG, JPG, PPM, BMP, WEBP · max 5 MB</small></div>
             </label>
           </div>
-          <div class="col-md-7">
-            <div id="predEmpty" class="empty-state">Upload a cropped traffic-sign image. The prediction appears here immediately.</div>
+          <div class="card">
+            <div class="card-head"><span>Prediction</span></div>
+            <div id="predEmpty" class="empty-state"><i class="bi bi-image"></i>No image classified yet.</div>
             <div id="predOut" hidden>
               <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                 <span class="pred-class" id="predClass"></span><span class="decision" id="decision"></span>
               </div>
               <div class="pred-label" id="predLabel"></div>
-              <div class="conf-row"><div class="meter"><span id="confBar"></span><i id="thrMark"></i></div><span class="mono" id="predConf"></span></div>
+              <div class="conf-row"><div class="meter"><span id="confBar"></span><i id="thrMark"></i></div><span class="num" id="predConf"></span></div>
               <div class="meta" id="predMeta"></div>
+              <div class="sub-label">Top 5 classes</div>
               <div class="topk" id="topk"></div>
             </div>
             <div id="predErr" class="err-box" hidden></div>
+            <div class="threshold">
+              <div class="d-flex align-items-center justify-content-between"><label for="threshold">Decision threshold</label><span class="num" id="thrValue">{{ '%.2f' % cfg.low_confidence_threshold }}</span></div>
+              <input type="range" class="form-range" id="threshold" min="0.50" max="0.99" step="0.01" value="{{ cfg.low_confidence_threshold }}">
+              <div class="range-ends"><span>0.50 · more permissive</span><span>0.99 · stricter</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span>Recent predictions</span><button class="btn-mini ms-auto" id="clearHist">Clear</button></div>
+            <div id="history" class="history"><div class="empty-state"><i class="bi bi-clock-history"></i>No predictions yet.</div></div>
           </div>
         </div>
-        <div class="threshold">
-          <label for="threshold">Confidence threshold</label>
-          <input type="range" class="form-range" id="threshold" min="0.50" max="0.99" step="0.01" value="{{ cfg.low_confidence_threshold }}">
-          <span class="mono" id="thrValue">{{ '%.2f' % cfg.low_confidence_threshold }}</span>
-          <small>Predictions below the threshold are marked <b>Uncertain</b>. Changes apply instantly to every result on this page.</small>
+      </section>
+
+      <!-- tests -->
+      <section id="tests" class="section">
+        <div class="section-head"><div><h3>Model tests</h3><p>Checks required for Milestone 3. Run them all from the top bar, or one group at a time.</p></div><span class="verdict" id="verdict">NOT RUN</span></div>
+        <div class="grid-tests">
+          <div class="card">
+            <div class="suites">
+              <button class="suite" data-suite="parity"><span class="s-icon"><i class="bi bi-intersect"></i></span><span class="s-body"><b>Parity</b><small>App vs notebook, 3 decimal places · <span data-count="parity">3</span> images</small></span><span class="st" data-st="parity">Not run</span></button>
+              <button class="suite" data-suite="unseen"><span class="s-icon"><i class="bi bi-eye"></i></span><span class="s-body"><b>Unseen signs</b><small>Images not from GTSRB · <span data-count="unseen">4</span> images</small></span><span class="st" data-st="unseen">Not run</span></button>
+              <button class="suite" data-suite="invalid"><span class="s-icon"><i class="bi bi-shield-exclamation"></i></span><span class="s-body"><b>Invalid input</b><small>Rejected with a message · <span data-count="invalid">5</span> files</small></span><span class="st" data-st="invalid">Not run</span></button>
+              <button class="suite" data-suite="timing"><span class="s-icon"><i class="bi bi-stopwatch"></i></span><span class="s-body"><b>CPU timing</b><small>50 predictions · limit 1000 ms</small></span><span class="st" data-st="timing">Not run</span></button>
+            </div>
+            <div class="d-flex gap-2 mt-3 align-items-center">
+              <div class="progress-thin flex-grow-1"><div id="progress"></div></div>
+              <button class="btn-ghost" id="download" disabled><i class="bi bi-download"></i> Export report</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span>Summary</span></div>
+            <div id="report" class="report muted">Tests start automatically when the page opens.</div>
+          </div>
         </div>
       </section>
-    </div>
 
-    <!-- history -->
-    <div class="col-lg-4">
-      <section class="panel h-100">
-        <div class="panel-head"><span>Recent predictions</span><button class="btn-mini ms-auto" id="clearHist">Clear</button></div>
-        <div id="history" class="history"><div class="empty-state">No predictions yet.</div></div>
-      </section>
-    </div>
-
-    <!-- tests -->
-    <div class="col-lg-8">
-      <section class="panel h-100">
-        <div class="panel-head"><span>Model tests</span><span class="verdict ms-auto" id="verdict">NOT RUN</span></div>
-        <div class="suites">
-          <button class="suite" data-suite="parity"><b>Parity</b><small>Notebook vs app, 3 dp · <span data-count="parity">3</span> images</small><span class="st" data-st="parity"></span></button>
-          <button class="suite" data-suite="unseen"><b>Unseen signs</b><small>Not from GTSRB · <span data-count="unseen">4</span> images</small><span class="st" data-st="unseen"></span></button>
-          <button class="suite" data-suite="invalid"><b>Invalid input</b><small>Rejected with a message · <span data-count="invalid">5</span> files</small><span class="st" data-st="invalid"></span></button>
-          <button class="suite" data-suite="timing"><b>CPU timing</b><small>50 predictions · limit 1000 ms</small><span class="st" data-st="timing"></span></button>
+      <!-- results -->
+      <section id="results" class="section">
+        <div class="section-head"><div><h3>Results</h3><p>Every check, with the input, the expected class and what the model returned.</p></div>
+          <span class="filters" id="filters"><button class="active" data-f="all">All</button><button data-f="parity">Parity</button><button data-f="unseen">Unseen</button><button data-f="invalid">Invalid</button><button data-f="timing">Timing</button></span></div>
+        <div class="card p-0">
+          <div class="table-responsive">
+            <table class="tbl">
+              <thead><tr><th>Test</th><th>Input</th><th>Expected</th><th>Prediction</th><th>Confidence</th><th class="text-end">ms</th><th>Detail</th><th>Result</th></tr></thead>
+              <tbody id="rows"><tr class="empty"><td colspan="8">Running tests…</td></tr></tbody>
+            </table>
+          </div>
         </div>
-        <div class="d-flex gap-2 mt-3 flex-wrap align-items-center">
-          <button class="btn-primary-x" id="runAll"><i class="bi bi-play-fill"></i> Run all tests</button>
-          <button class="btn-ghost" id="download" disabled><i class="bi bi-download"></i> Export report</button>
-          <div class="progress-thin flex-grow-1"><div id="progress"></div></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><span>Confidence per test image</span><small class="ms-auto hint">dashed line = threshold</small></div><div class="chart-box"><canvas id="confChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><span>CPU time per prediction</span><small class="ms-auto hint">milliseconds</small></div><div class="chart-box"><canvas id="timeChart"></canvas></div></div>
         </div>
       </section>
-    </div>
-    <div class="col-lg-4">
-      <section class="panel h-100">
-        <div class="panel-head"><span>Report</span></div>
-        <div id="report" class="report muted">Tests start automatically when the page opens.</div>
-      </section>
-    </div>
 
-    <div class="col-12">
-      <section class="panel">
-        <div class="panel-head"><span>Test results</span><span class="ms-auto filters" id="filters">
-          <button class="active" data-f="all">All</button><button data-f="parity">Parity</button><button data-f="unseen">Unseen</button><button data-f="invalid">Invalid</button><button data-f="timing">Timing</button></span></div>
-        <div class="table-responsive">
-          <table class="tbl">
-            <thead><tr><th>Test</th><th>Input</th><th>Expected</th><th>Prediction</th><th>Confidence</th><th>ms</th><th>Detail</th><th>Result</th></tr></thead>
-            <tbody id="rows"><tr class="empty"><td colspan="8">Running tests…</td></tr></tbody>
-          </table>
-        </div>
+      <!-- activity -->
+      <section id="activity" class="section">
+        <div class="section-head"><div><h3>Activity</h3><p>Everything this page has done since it opened.</p></div><button class="btn-mini" id="clearLog">Clear</button></div>
+        <div class="card p-0"><div class="log" id="log"></div></div>
       </section>
-    </div>
 
-    <div class="col-lg-6"><section class="panel h-100"><div class="panel-head"><span>Confidence per test image</span><small class="ms-auto hint">dashed line = threshold</small></div><div class="chart-box"><canvas id="confChart"></canvas></div></section></div>
-    <div class="col-lg-6"><section class="panel h-100"><div class="panel-head"><span>CPU time per prediction (ms)</span></div><div class="chart-box"><canvas id="timeChart"></canvas></div></section></div>
-
-    <div class="col-12">
-      <section class="panel">
-        <div class="panel-head"><span>Activity log</span><button class="btn-mini ms-auto" id="clearLog">Clear</button></div>
-        <div class="log" id="log"></div>
-      </section>
-    </div>
+      <footer class="foot"><i class="bi bi-info-circle"></i> {{ purpose }}</footer>
+    </main>
   </div>
-
-  <p class="foot">{{ purpose }}</p>
-</main>
+</div>
 
 <div class="toasts" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
