@@ -2,7 +2,7 @@
 
 Deep Learning Applications · Milestone 3 · Venkateswaramma Cherukumalli (A00104996)
 
-A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign classifier trained in Milestone 2 on the German Traffic Sign Recognition Benchmark (GTSRB, 43 classes). Upload a cropped image of a sign, and the app returns the predicted class, its confidence, the top 5 classes and a statement of what the system is for.
+A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign classifier trained in Milestone 2 on the German Traffic Sign Recognition Benchmark (GTSRB, 43 classes). Everything happens on one page: upload a cropped image of a sign to get the predicted class, its confidence and the top 5 classes, set the confidence threshold with a slider, and see the model tests (parity, unseen signs, invalid input, CPU timing), which run automatically when the page opens.
 
 > **Research prototype.** It classifies one already-cropped image of a German traffic sign into one of 43 classes. It always answers with one of those classes, even for images that are not signs, and it must not be used for real driving decisions.
 
@@ -12,9 +12,9 @@ A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign 
 
 | Path | What lives there |
 |---|---|
-| `app.py` | Flask routes only (HTTP in, HTML/JSON out). No PyTorch code. |
+| `app.py` | Flask routes only (HTTP in, JSON out). No PyTorch code. |
 | `inference.py` | Input validation, preprocessing identical to the notebook's `eval_transform`, model loading and prediction. |
-| `templates/`, `static/` | The web pages and their stylesheet. |
+| `templates/dashboard.html`, `static/dashboard.*` | The single-page interface (HTML, CSS, JavaScript). |
 | `model/` | Artefacts exported from Colab: `resnet18_gtsrb.pt` (weights), `config.json`, `labels.json`. |
 | `parity/` | Three validation images and the notebook's probabilities for them (`notebook_probs.json`). |
 | `unseen/` | Images that are **not** from GTSRB, used to test the app on new inputs. |
@@ -24,7 +24,7 @@ A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign 
 | `results/` | Testing evidence written by `scripts/run_all_checks.py` (tests, parity, unseen inputs, CPU timing, summary) and the interface screenshots. |
 | `Start Traffic Sign App.bat`, `start_app.ps1`, `stop_app.ps1`, `Stop Traffic Sign App.bat` | Windows one-click launcher: first run creates `.venv` and installs packages, then starts the app and opens the browser. |
 | `.devcontainer/` | GitHub Codespaces setup, so the app can be run in the browser without installing anything. |
-| `evaluation.py`, `dashboard.py`, `templates/dashboard.html`, `static/dashboard.*` | Testing Dashboard (see below): the four test suites, the Flask routes and the single dark-theme page. |
+| `evaluation.py`, `dashboard.py` | The four test suites (no Flask code) and the routes for the page and the test API. |
 
 ## 1. Export the model from Colab (once)
 
@@ -83,19 +83,22 @@ python scripts/time_inference.py    # time for one prediction on this machine's 
 
 `parity_check.py` sends the images through the real `/api/predict` route. To check against a running server instead, start `python app.py` in one terminal and run `python scripts/parity_check.py --url http://127.0.0.1:5000` in another.
 
-## Testing Dashboard
+## The application page
 
-A single dark-theme page in the same Flask app that tests the traffic sign model: **http://127.0.0.1:5000/dashboard** (started by the same `python app.py`; the classifier page links to it).
+Opening **http://127.0.0.1:5000** shows the whole application on one dark-theme page:
 
-- **Try an image:** drag in a cropped sign image to get the predicted class, confidence, top-5 chart and CPU time. Invalid files are rejected with a message.
-- **Test suites:** run each one, or all four together:
+- **Live status:** the header shows whether the server is online and its response time, checked every 5 seconds.
+- **Classify a sign:** drop in or browse for a cropped sign image. The predicted class, confidence, decision (Confident or Uncertain) and top 5 classes appear immediately. Invalid files are rejected with a message.
+- **Confidence threshold slider (0.50–0.99, default 0.70):** predictions below it are marked **Uncertain**. Moving it instantly updates the current result, the recent predictions, the test table, the confidence chart (dashed line) and the report.
+- **Recent predictions:** the last 20 images classified in this session.
+- **Model tests:** these run automatically when the page opens, and can be re-run as a group or one at a time.
   - **Parity:** the 3 images in `parity/inputs/`; the app's 43 probabilities must equal the notebook's (`parity/notebook_probs.json`) to 3 decimal places.
   - **Unseen signs:** every image in `unseen/` (not from GTSRB); the expected class for each is in `unseen/expected.json`.
   - **Invalid input:** wrong file type, empty file, corrupt image, 4×4 px image and a file with no extension must each be rejected with a message, never a crash.
   - **CPU timing:** 50 predictions; the median must be under 1000 ms.
-- **Results:** table with thumbnails and PASS/FAIL per check, pass/fail, confidence and timing charts, an activity log and a final PASS/FAIL report you can download as JSON.
+- **Results:** a test table with thumbnails, confidence and CPU-time charts, a PASS/FAIL report you can export as JSON, and an activity log.
 
-The checks are in `evaluation.py` (no Flask code) and the routes in `dashboard.py`: `GET /api/dashboard/info` and `POST /api/dashboard/run/<parity|unseen|invalid|timing>`. Tests: `python -m pytest tests/test_dashboard.py -v`.
+Routes: `GET /` (the page), `POST /api/predict`, `GET /health`, `GET /api/dashboard/info`, `POST /api/dashboard/run/<parity|unseen|invalid|timing>`. The old addresses `/dashboard` and `/signal` redirect to `/`. Tests: `python -m pytest -v`.
 
 ## JSON API
 

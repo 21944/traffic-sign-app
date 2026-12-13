@@ -1,11 +1,11 @@
-"""Flask blueprint: Testing Dashboard for Weather-Robust Traffic Sign Recognition.
+"""Flask blueprint: the single-page application for Weather-Robust Traffic Sign Recognition.
 
-  GET  /dashboard                    the single-page dashboard
+  GET  /                             the application: classify images and run the tests
   GET  /api/dashboard/info           model details and test-input counts
   POST /api/dashboard/run/<suite>    run parity | unseen | invalid | timing
-  GET  /signal                       old address, redirects to /dashboard
+  GET  /dashboard, /signal           old addresses, redirect to /
 
-Single predictions from the dashboard use the existing POST /api/predict.
+Single predictions use POST /api/predict (app.py).
 """
 from flask import Blueprint, current_app, jsonify, redirect, render_template, url_for
 
@@ -14,11 +14,13 @@ import evaluation
 dashboard_bp = Blueprint("dashboard", __name__)
 
 
-@dashboard_bp.get("/dashboard")
+@dashboard_bp.get("/")
 def page():
-    return render_template("dashboard.html", cfg=current_app.config["CLASSIFIER"].config)
+    return render_template("dashboard.html", cfg=current_app.config["CLASSIFIER"].config,
+                           purpose=current_app.config.get("PURPOSE", ""))
 
 
+@dashboard_bp.get("/dashboard")
 @dashboard_bp.get("/signal")
 def old_address():
     return redirect(url_for("dashboard.page"))
