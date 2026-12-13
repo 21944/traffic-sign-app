@@ -8,8 +8,8 @@
   let current = null;      // last prediction shown
   let filter = "all", busy = false, config = null, thr = parseFloat($("threshold").value);
 
-  Chart.defaults.color = "#8790a6";
-  Chart.defaults.borderColor = "#232b3d";
+  Chart.defaults.color = "#7d8592";
+  Chart.defaults.borderColor = "#1e232c";
   Chart.defaults.font.family = "Inter, system-ui, sans-serif";
 
   /* ---------- helpers ---------- */
@@ -58,7 +58,7 @@
   });
   const timeChart = new Chart($("timeChart"), {
     type: "line",
-    data: { labels: [], datasets: [{ data: [], borderColor: "#5b7cfa", backgroundColor: "rgba(91,124,250,.12)", fill: true, tension: .3, pointRadius: 0 }] },
+    data: { labels: [], datasets: [{ data: [], borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,.12)", fill: true, tension: .3, pointRadius: 0 }] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: { x: { title: { display: true, text: "run" } }, y: { beginAtZero: true } } },
   });
@@ -228,7 +228,7 @@
     const withConf = cases.filter((c) => typeof c.confidence === "number");
     confChart.data.labels = withConf.map((c) => c.name.replace(/\.(png|jpg|jpeg)$/i, ""));
     confChart.data.datasets[0].data = withConf.map((c) => c.confidence);
-    confChart.data.datasets[0].backgroundColor = withConf.map((c) => (!c.passed ? "#f0526a" : c.confidence < thr ? "#f5b83d" : "#2fbf86"));
+    confChart.data.datasets[0].backgroundColor = withConf.map((c) => (!c.passed ? "#ef4444" : c.confidence < thr ? "#f59e0b" : "#22c55e"));
     confChart.data.datasets[1].data = withConf.map(() => thr);
     confChart.update();
     if (timing && timeChart.data.datasets[0].data !== timing.times_ms) {
@@ -289,5 +289,15 @@
 
   thr = parseFloat($("threshold").value);
   applyThreshold();
+  /* ---------- sidebar: highlight the section in view ---------- */
+  const links = [...document.querySelectorAll("#nav a")];
+  if ("IntersectionObserver" in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.filter((e) => e.isIntersecting).forEach((e) =>
+        links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${e.target.id}`)));
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    links.forEach((a) => { const sec = document.querySelector(a.getAttribute("href")); if (sec) spy.observe(sec); });
+  }
+
   loadInfo().then((ok) => ok && run(SUITES));   // tests run automatically when the page opens
 })();

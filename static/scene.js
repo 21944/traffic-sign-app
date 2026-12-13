@@ -160,7 +160,7 @@
     // scanning box around the sign
     const box = size * 0.56, pad = lerp(14, 4, Math.min(1, phase * 3));
     const bx = cx - box - pad, by = cy - box - pad, bw = (box + pad) * 2, bh = (box + pad) * 2, k = 18;
-    ctx.strokeStyle = "#7f97ff"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#60a5fa"; ctx.lineWidth = 2;
     ctx.beginPath();
     [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]].forEach(([x, y, a, b]) => { ctx.moveTo(x + a * k, y); ctx.lineTo(x, y); ctx.lineTo(x, y + b * k); });
     ctx.stroke();
@@ -172,7 +172,7 @@
       ctx.font = "600 11px Inter, Arial, sans-serif"; ctx.textBaseline = "bottom";
       const label = SIGNS[signIdx], tw = ctx.measureText(label).width + 12;
       const ty = by - 18 >= 2 ? by - 18 : by + 2;
-      ctx.fillStyle = "rgba(91,124,250,.9)"; ctx.fillRect(bx, ty, tw, 18);
+      ctx.fillStyle = "rgba(59,130,246,.92)"; ctx.fillRect(bx, ty, tw, 18);
       ctx.fillStyle = "#fff"; ctx.fillText(label, bx + 6, ty + 14);
     }
     if (!reduced) requestAnimationFrame(frame);
