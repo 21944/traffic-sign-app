@@ -12,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="container-xl d-flex align-items-center gap-3">
-    <div class="sign3d" aria-hidden="true"><div class="sign3d-body"><div class="sign3d-back"></div><div class="sign3d-face"><span>STOP</span></div></div></div>
+    <div class="sign3d" aria-hidden="true"><div class="sign3d-flip" id="logoFlip"><div class="sign3d-body" id="logoSign" data-sign="stop"><div class="sign3d-back"></div><div class="sign3d-face"><span>STOP</span></div></div></div></div>
     <div class="me-auto">
       <h1 class="title">Weather-Robust Traffic Sign Recognition</h1>
       <div class="subtitle">{{ cfg.model_name }} · GTSRB · {{ cfg.num_classes }} classes · {{ cfg.image_size }}×{{ cfg.image_size }} px · CPU inference</div>
