@@ -13,6 +13,17 @@
     { name: "Night", icon: "bi-moon-stars" },
   ];
   const SIGNS = ["Stop", "Speed limit (30km/h)", "Yield", "Priority road", "No entry"];
+  const LOGO = [["stop", "STOP"], ["speed", "30"], ["yield", ""], ["priority", ""], ["noentry", ""]];   // same order as SIGNS
+
+  /* the 3D logo in the header flips to the sign shown in the scene */
+  const logoFlip = document.getElementById("logoFlip"), logoSign = document.getElementById("logoSign");
+  function setLogo(i, animate) {
+    if (!logoFlip || !logoSign) return;
+    const apply = () => { logoSign.dataset.sign = LOGO[i][0]; logoSign.querySelector("span").textContent = LOGO[i][1]; logoFlip.classList.remove("flip"); };
+    if (!animate) return apply();
+    logoFlip.classList.add("flip");
+    setTimeout(apply, 250);
+  }
   const PERIOD = 4200;   // ms per weather condition
 
   /* ---------- draw each sign once on its own small canvas ---------- */
@@ -96,6 +107,7 @@
       document.getElementById("sceneCond").textContent = cond;
       document.getElementById("sceneSign").textContent = SIGNS[signIdx];
       document.getElementById("sceneIcon").className = `bi ${CONDITIONS[idx].icon}`;
+      setLogo(signIdx, !reduced);
     }
 
     // sky and ground
