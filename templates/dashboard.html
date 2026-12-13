@@ -12,7 +12,7 @@
 <body>
 <header class="topbar">
   <div class="container-xl d-flex align-items-center gap-3">
-    <div class="logo"><i class="bi bi-sign-stop-fill"></i></div>
+    <div class="sign3d" aria-hidden="true"><div class="sign3d-body"><div class="sign3d-back"></div><div class="sign3d-face"><span>STOP</span></div></div></div>
     <div class="me-auto">
       <h1 class="title">Weather-Robust Traffic Sign Recognition</h1>
       <div class="subtitle">{{ cfg.model_name }} · GTSRB · {{ cfg.num_classes }} classes · {{ cfg.image_size }}×{{ cfg.image_size }} px · CPU inference</div>
@@ -23,6 +23,20 @@
 </header>
 
 <main class="container-xl py-4">
+  <section class="hero mb-3">
+    <div class="hero-text">
+      <div class="eyebrow"><span class="dotlive"></span> Live demo · weather robustness</div>
+      <h2>Reads traffic signs in rain, fog, snow and at night</h2>
+      <p>A ResNet-18 fine-tuned on the 43 German traffic-sign classes of GTSRB, running on CPU. Drop an image below to classify it, or watch the tests run.</p>
+      <div class="chips"><span><i class="bi bi-grid-3x3-gap"></i> {{ cfg.num_classes }} classes</span><span><i class="bi bi-bullseye"></i> {{ '%.1f' % (cfg.validation_accuracy * 100) }}% validation accuracy</span><span><i class="bi bi-lightning-charge"></i> <b id="hMs">~10</b> ms per prediction</span></div>
+    </div>
+    <div class="hero-scene">
+      <canvas id="scene" aria-label="Animated illustration of a road sign in changing weather"></canvas>
+      <div class="scene-tag"><i class="bi" id="sceneIcon"></i> <span id="sceneCond">Clear</span><span class="sep">·</span><span id="sceneSign">Stop</span></div>
+      <small class="scene-note">Illustration</small>
+    </div>
+  </section>
+
   <div class="row g-3 mb-3">
     <div class="col-6 col-lg-2"><div class="stat"><div class="k">Validation accuracy</div><div class="v" id="sAcc">–</div></div></div>
     <div class="col-6 col-lg-2"><div class="stat"><div class="k">Macro F1</div><div class="v" id="sF1">–</div></div></div>
@@ -39,7 +53,7 @@
         <div class="panel-head"><span>Classify a sign</span></div>
         <div class="row g-3">
           <div class="col-md-5">
-            <label class="drop" id="drop">
+            <label class="drop" id="drop"><span class="scan-frame"></span><span class="scan-line"></span>
               <input type="file" id="file" accept=".png,.jpg,.jpeg,.ppm,.bmp,.webp" hidden>
               <img id="preview" alt="" hidden>
               <div id="dropText"><i class="bi bi-cloud-arrow-up"></i><div>Drop an image or <u>browse</u></div><small>PNG, JPG, PPM, BMP, WEBP · max 5 MB</small></div>
@@ -130,5 +144,6 @@
 <div class="toasts" id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='scene.js') }}"></script>
 </body>
 </html>
