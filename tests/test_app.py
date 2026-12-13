@@ -70,7 +70,7 @@ def test_rgba_and_greyscale_images_are_accepted(client):
     (png_bytes()[:60], "truncated.png", "could not be read"),
     (png_bytes(size=(4, 4)), "tiny.png", "too small"),
     (png_bytes(), "noextension", "no extension"),
-])
+], ids=["text-file", "pdf-file", "empty-file", "fake-png", "truncated-png", "tiny-4x4", "no-extension"])
 def test_invalid_inputs_return_400_with_message(client, data, filename, expected):
     r = post(client, data, filename)
     assert r.status_code == 400
