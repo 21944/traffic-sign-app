@@ -1,142 +1,188 @@
-/* Testing Dashboard for Weather-Robust Traffic Sign Recognition. */
+/* Weather-Robust Traffic Sign Recognition: single-page application. */
 (() => {
   const $ = (id) => document.getElementById(id);
   const SUITES = ["parity", "unseen", "invalid", "timing"];
-  const NAMES = { parity: "Parity", unseen: "Unseen signs", invalid: "Invalid input", timing: "CPU timing" };
-  const results = {};          // suite -> response from /api/dashboard/run/<suite>
-  let filter = "all", busy = false, config = null;
+  const NAMES = { parity: "Parity", unseen: "Unseen", invalid: "Invalid input", timing: "CPU timing" };
+  const results = {};      // suite -> response from /api/dashboard/run/<suite>
+  const history = [];      // recent predictions, newest first
+  let current = null;      // last prediction shown
+  let filter = "all", busy = false, config = null, thr = parseFloat($("threshold").value);
 
-  Chart.defaults.color = "#8b93ab";
-  Chart.defaults.borderColor = "#262c40";
+  Chart.defaults.color = "#8790a6";
+  Chart.defaults.borderColor = "#232b3d";
   Chart.defaults.font.family = "Inter, system-ui, sans-serif";
 
   /* ---------- helpers ---------- */
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const now = () => new Date().toLocaleTimeString("en-GB");
+  const pct = (p) => (p * 100).toFixed(1) + "%";
   function log(msg, kind = "info") {
     const el = document.createElement("div");
     el.innerHTML = `<span class="t">${now()}</span><span class="${kind}">${esc(msg)}</span>`;
     $("log").prepend(el);
+    while ($("log").children.length > 200) $("log").lastChild.remove();
   }
   function toast(msg, kind = "ok") {
     const el = document.createElement("div");
     el.className = `toast-x ${kind}`;
     el.textContent = msg;
     $("toasts").append(el);
-    setTimeout(() => el.remove(), 3500);
+    setTimeout(() => el.remove(), 3000);
   }
   function setStatus(kind, text) { $("status").className = `status-pill ${kind}`; $("statusText").textContent = text; }
   setInterval(() => ($("clock").textContent = now()), 1000);
   $("clock").textContent = now();
 
+  /* ---------- live server status ---------- */
+  async function ping() {
+    if (busy) return;
+    const t = performance.now();
+    try {
+      const r = await fetch("/health", { cache: "no-store" });
+      if (!r.ok) throw new Error();
+      setStatus("online", `Online · ${Math.round(performance.now() - t)} ms`);
+    } catch (e) {
+      setStatus("offline", "Server offline");
+    }
+  }
+  setInterval(ping, 5000);
+
   /* ---------- charts ---------- */
-  const pfChart = new Chart($("pfChart"), {
-    type: "doughnut",
-    data: { labels: ["Passed", "Failed"], datasets: [{ data: [0, 0], backgroundColor: ["#23d18b", "#ff4d5e"], borderWidth: 0 }] },
-    options: { maintainAspectRatio: false, cutout: "68%", plugins: { legend: { position: "bottom" } } },
-  });
   const confChart = new Chart($("confChart"), {
-    type: "bar",
-    data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 6 }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
-      scales: { y: { min: 0, max: 1, title: { display: true, text: "top-1 probability" } }, x: { ticks: { maxRotation: 45, font: { size: 10 } } } } },
+    data: { labels: [], datasets: [
+      { type: "bar", data: [], backgroundColor: [], borderRadius: 4, label: "Top-1 probability" },
+      { type: "line", data: [], borderColor: "#ffffff", borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, label: "Threshold" },
+    ] },
+    options: { maintainAspectRatio: false, animation: { duration: 250 }, plugins: { legend: { display: false } },
+      scales: { y: { min: 0, max: 1 }, x: { ticks: { maxRotation: 40, font: { size: 10 } } } } },
   });
   const timeChart = new Chart($("timeChart"), {
     type: "line",
-    data: { labels: [], datasets: [{ data: [], borderColor: "#4f7cff", backgroundColor: "rgba(79,124,255,.15)", fill: true, tension: .3, pointRadius: 0 }] },
+    data: { labels: [], datasets: [{ data: [], borderColor: "#5b7cfa", backgroundColor: "rgba(91,124,250,.12)", fill: true, tension: .3, pointRadius: 0 }] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
-      scales: { x: { title: { display: true, text: "run" } }, y: { beginAtZero: true, title: { display: true, text: "ms" } } } },
+      scales: { x: { title: { display: true, text: "run" } }, y: { beginAtZero: true } } },
   });
-  const topkChart = new Chart($("topkChart"), {
-    type: "bar",
-    data: { labels: [], datasets: [{ data: [], backgroundColor: "#9b5cff", borderRadius: 5 }] },
-    options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } },
-      scales: { x: { min: 0, max: 1 }, y: { ticks: { font: { size: 10 } } } } },
+
+  /* ---------- confidence threshold ---------- */
+  try { const saved = localStorage.getItem("threshold"); if (saved) $("threshold").value = saved; } catch (e) { /* storage unavailable */ }
+  $("threshold").addEventListener("input", () => {
+    thr = parseFloat($("threshold").value);
+    try { localStorage.setItem("threshold", thr); } catch (e) { /* storage unavailable */ }
+    applyThreshold();
   });
+  $("threshold").addEventListener("change", () => log(`Confidence threshold set to ${thr.toFixed(2)}`));
+  function applyThreshold() {
+    $("thrValue").textContent = thr.toFixed(2);
+    $("sThr").textContent = thr.toFixed(2);
+    renderPrediction();
+    renderHistory();
+    render();
+  }
 
   /* ---------- model info ---------- */
   async function loadInfo() {
     try {
-      const r = await fetch("/api/dashboard/info");
-      const info = await r.json();
+      const info = await (await fetch("/api/dashboard/info")).json();
       config = info.config;
-      $("sAcc").textContent = (config.validation_accuracy * 100).toFixed(1) + "%";
+      $("sAcc").textContent = pct(config.validation_accuracy);
       $("sF1").textContent = config.validation_macro_f1.toFixed(3);
       for (const [k, v] of Object.entries(info.counts)) document.querySelectorAll(`[data-count="${k}"]`).forEach((e) => (e.textContent = v));
-      setStatus("online", "Model loaded");
-      log(`Model ready: ${config.model_name}, ${config.num_classes} classes, ${config.image_size}×${config.image_size} px input`, "ok");
+      log(`Model loaded: ${config.model_name}, ${config.num_classes} classes`, "ok");
+      await ping();
+      return true;
     } catch (e) {
       setStatus("offline", "Server offline");
-      log("Could not reach the Flask server. Is python app.py running?", "err");
+      log("Could not reach the server. Is python app.py running?", "err");
+      return false;
     }
   }
 
-  /* ---------- single prediction ---------- */
+  /* ---------- classify ---------- */
   const drop = $("drop"), file = $("file");
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", (e) => e.dataTransfer.files[0] && predict(e.dataTransfer.files[0]));
-  file.addEventListener("change", () => file.files[0] && predict(file.files[0]));
+  file.addEventListener("change", () => { if (file.files[0]) predict(file.files[0]); file.value = ""; });
 
   async function predict(f) {
     $("predErr").hidden = true;
-    $("predOut").hidden = true;
     const isImg = f.type.startsWith("image/");
-    $("preview").hidden = !isImg;
-    $("dropText").hidden = isImg;
-    if (isImg) $("preview").src = URL.createObjectURL(f);
+    const url = isImg ? URL.createObjectURL(f) : null;
     const fd = new FormData();
     fd.append("image", f, f.name);
-    log(`Uploading ${f.name} (${(f.size / 1024).toFixed(1)} KB)`);
+    const t = performance.now();
     try {
       const r = await fetch("/api/predict", { method: "POST", body: fd });
       const data = await r.json();
       if (!r.ok) {
         $("predErr").innerHTML = `<i class="bi bi-x-octagon"></i> ${esc(data.error)}`;
         $("predErr").hidden = false;
-        $("preview").hidden = true; $("dropText").hidden = false;
         log(`Rejected ${f.name}: ${data.error}`, "warn");
-        toast("Invalid input handled with a message", "err");
         return;
       }
-      $("predClass").textContent = `Class ${data.class_id}`;
-      $("predLabel").textContent = data.label;
-      $("predConf").textContent = `Confidence ${(data.confidence * 100).toFixed(1)}%`;
-      $("predMs").textContent = `${data.inference_ms} ms on CPU`;
-      $("predLow").hidden = !data.low_confidence;
-      topkChart.data.labels = data.top_k.map((t) => `${t.class_id} ${t.label}`.slice(0, 34));
-      topkChart.data.datasets[0].data = data.top_k.map((t) => t.probability);
-      topkChart.update();
-      $("predOut").hidden = false;
-      log(`${f.name} → ${data.class_id} ${data.label} (${data.confidence.toFixed(3)}, ${data.inference_ms} ms)`, data.low_confidence ? "warn" : "ok");
+      current = { ...data, name: f.name, url, roundtrip: Math.round(performance.now() - t), time: now() };
+      $("preview").src = url; $("preview").hidden = !url; $("dropText").hidden = !!url;
+      history.unshift(current);
+      if (history.length > 20) history.pop();
+      $("sCount").textContent = history.length;
+      renderPrediction();
+      renderHistory();
+      log(`${f.name} → ${data.class_id} ${data.label} (${pct(data.confidence)}, ${data.inference_ms} ms)`, data.confidence < thr ? "warn" : "ok");
     } catch (e) {
       $("predErr").textContent = "Could not reach the server.";
       $("predErr").hidden = false;
-      log("Prediction request failed: server not reachable", "err");
+      log("Prediction failed: server not reachable", "err");
     }
   }
 
-  /* ---------- test suites ---------- */
+  function renderPrediction() {
+    $("predEmpty").hidden = !!current;
+    $("predOut").hidden = !current;
+    if (!current) return;
+    const low = current.confidence < thr;
+    $("predClass").textContent = `Class ${current.class_id}`;
+    $("predLabel").textContent = current.label;
+    $("decision").className = `decision ${low ? "low" : "ok"}`;
+    $("decision").textContent = low ? "Uncertain" : "Confident";
+    $("confBar").style.width = pct(current.confidence);
+    $("confBar").className = low ? "low" : "";
+    $("thrMark").style.left = `calc(${pct(thr)} - 1px)`;
+    $("predConf").textContent = pct(current.confidence);
+    $("predMeta").textContent = `${current.name} · model ${current.inference_ms} ms · round trip ${current.roundtrip} ms · ${current.time}`;
+    $("topk").innerHTML = current.top_k.map((t) =>
+      `<div><span>${t.class_id} · ${esc(t.label)}</span><span class="b"><span style="width:${pct(t.probability)}"></span></span><span class="p">${pct(t.probability)}</span></div>`).join("");
+  }
+
+  function renderHistory() {
+    if (!history.length) { $("history").innerHTML = `<div class="empty-state">No predictions yet.</div>`; return; }
+    $("history").innerHTML = history.map((h) => {
+      const low = h.confidence < thr;
+      return `<div class="h-item">${h.url ? `<img src="${h.url}" alt="">` : "<span></span>"}
+        <div><div class="n">${h.class_id} · ${esc(h.label)}</div><div class="s">${esc(h.name)} · ${h.time}</div></div>
+        <div class="c">${pct(h.confidence)}<br><span class="decision ${low ? "low" : "ok"}">${low ? "Uncertain" : "Confident"}</span></div></div>`;
+    }).join("");
+  }
+  $("clearHist").addEventListener("click", () => { history.length = 0; $("sCount").textContent = 0; renderHistory(); });
+
+  /* ---------- tests ---------- */
   function setBusy(b) {
     busy = b;
-    document.querySelectorAll(".suite, #runAll, #reset").forEach((el) => (el.disabled = b));
-    setStatus(b ? "running" : "online", b ? "Running tests…" : "Model loaded");
-    if (b) { $("verdict").className = "verdict ms-auto RUNNING"; $("verdict").textContent = "RUNNING"; }
+    document.querySelectorAll(".suite, #runAll").forEach((el) => (el.disabled = b));
+    if (b) { setStatus("running", "Running tests…"); $("verdict").className = "verdict ms-auto RUNNING"; $("verdict").textContent = "RUNNING"; }
+    else ping();
   }
 
   async function runSuite(name) {
     const st = document.querySelector(`[data-st="${name}"]`);
-    st.className = "st run"; st.textContent = "RUNNING";
-    log(`Running ${NAMES[name]} tests…`);
+    st.className = "st run"; st.textContent = "Running…";
     const r = await fetch(`/api/dashboard/run/${name}`, { method: "POST" });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
     results[name] = data;
     st.className = `st ${data.failed ? "fail" : "pass"}`;
-    st.textContent = `${data.passed}/${data.cases.length} PASS`;
-    data.cases.forEach((c) => log(`[${NAMES[name]}] ${c.name}: ${c.passed ? "PASS" : "FAIL"} · ${c.detail}`, c.passed ? "ok" : "err"));
-    log(`${NAMES[name]}: ${data.passed} passed, ${data.failed} failed in ${data.duration_ms} ms`, data.failed ? "err" : "ok");
-    return data;
+    st.textContent = `${data.passed}/${data.cases.length} passed`;
+    data.cases.filter((c) => !c.passed).forEach((c) => log(`[${NAMES[name]}] ${c.name}: FAIL · ${c.detail}`, "err"));
+    log(`${NAMES[name]}: ${data.passed}/${data.cases.length} passed (${data.duration_ms} ms)`, data.failed ? "err" : "ok");
   }
 
   async function run(names) {
@@ -150,71 +196,63 @@
         render();
       }
       const failed = Object.values(results).reduce((s, r) => s + r.failed, 0);
-      toast(failed ? `${failed} test(s) failed` : "All tests passed", failed ? "err" : "ok");
+      toast(failed ? `${failed} check(s) failed` : "All checks passed", failed ? "err" : "ok");
     } catch (e) {
       log(`Test run stopped: ${e.message}`, "err");
-      toast(e.message, "err");
     } finally {
       setBusy(false);
       render();
     }
   }
 
-  function allCases() {
-    return SUITES.flatMap((s) => (results[s] ? results[s].cases.map((c) => ({ ...c, suite: s })) : []));
-  }
+  const allCases = () => SUITES.flatMap((s) => (results[s] ? results[s].cases.map((c) => ({ ...c, suite: s })) : []));
 
   function render() {
     const cases = allCases();
     const passed = cases.filter((c) => c.passed).length, failed = cases.length - passed;
-    $("sRun").textContent = cases.length; $("sPass").textContent = passed; $("sFail").textContent = failed;
+    if (cases.length) { $("sPass").textContent = passed; $("sTotal").textContent = ` / ${cases.length}`; }
     const timing = results.timing?.cases[0];
     if (timing) $("sMs").textContent = timing.median_ms.toFixed(1);
 
-    // table
     const shown = cases.filter((c) => filter === "all" || c.suite === filter);
-    $("rows").innerHTML = shown.length ? shown.map(row).join("") :
-      `<tr class="empty"><td colspan="8">No tests run yet. Click <b>Run all tests</b> or one of the suites.</td></tr>`;
+    if (shown.length) $("rows").innerHTML = shown.map(row).join("");
 
-    // charts
-    pfChart.data.datasets[0].data = [passed, failed]; pfChart.update();
     const withConf = cases.filter((c) => typeof c.confidence === "number");
-    const lowT = config?.low_confidence_threshold ?? 0.7;
     confChart.data.labels = withConf.map((c) => c.name.replace(/\.(png|jpg|jpeg)$/i, ""));
     confChart.data.datasets[0].data = withConf.map((c) => c.confidence);
-    confChart.data.datasets[0].backgroundColor = withConf.map((c) => (!c.passed ? "#ff4d5e" : c.confidence < lowT ? "#ffc233" : "#4f7cff"));
+    confChart.data.datasets[0].backgroundColor = withConf.map((c) => (!c.passed ? "#f0526a" : c.confidence < thr ? "#f5b83d" : "#2fbf86"));
+    confChart.data.datasets[1].data = withConf.map(() => thr);
     confChart.update();
-    if (timing) {
+    if (timing && timeChart.data.datasets[0].data !== timing.times_ms) {
       timeChart.data.labels = timing.times_ms.map((_, i) => i + 1);
       timeChart.data.datasets[0].data = timing.times_ms;
       timeChart.update();
     }
 
-    // verdict + report
     const ran = SUITES.filter((s) => results[s]);
-    if (!ran.length) { $("verdict").className = "verdict ms-auto"; $("verdict").textContent = "NOT RUN"; $("report").className = "report muted"; $("report").textContent = "Run the tests to produce the report."; $("download").disabled = true; return; }
+    if (!ran.length) return;
     const verdict = failed ? "FAIL" : "PASS";
     if (!busy) { $("verdict").className = `verdict ms-auto ${verdict}`; $("verdict").textContent = verdict; }
     $("download").disabled = false;
+    const above = withConf.filter((c) => c.confidence >= thr).length;
     $("report").className = "report";
     $("report").innerHTML = `
       <div class="big ${verdict}">${verdict}</div>
-      <div class="text-secondary small">${passed} of ${cases.length} checks passed · ${ran.length} of 4 suites run · ${now()}</div>
+      <div class="hint">${passed} of ${cases.length} checks passed · ${ran.length} of 4 test groups</div>
       <table>
-        ${SUITES.map((s) => `<tr><td>${NAMES[s]}</td><td>${results[s] ? `${results[s].passed}/${results[s].cases.length} ${results[s].failed ? "✗" : "✓"}` : "not run"}</td></tr>`).join("")}
-        ${timing ? `<tr><td>CPU time, one prediction</td><td>median ${timing.median_ms} ms · p95 ${timing.p95_ms} ms</td></tr>` : ""}
+        ${SUITES.map((s) => `<tr><td>${NAMES[s]}</td><td>${results[s] ? `${results[s].passed}/${results[s].cases.length}` : "–"}</td></tr>`).join("")}
+        ${timing ? `<tr><td>CPU time (median / p95)</td><td>${timing.median_ms} / ${timing.p95_ms} ms</td></tr>` : ""}
         ${results.parity ? `<tr><td>Largest parity difference</td><td>${Math.max(...results.parity.cases.map((c) => c.max_diff)).toExponential(1)}</td></tr>` : ""}
-        ${config ? `<tr><td>Validation accuracy / macro F1</td><td>${(config.validation_accuracy * 100).toFixed(1)}% / ${config.validation_macro_f1.toFixed(3)}</td></tr>` : ""}
+        <tr><td>Test images ≥ threshold ${thr.toFixed(2)}</td><td>${above} / ${withConf.length}</td></tr>
       </table>`;
   }
 
   function row(c) {
-    const lowT = config?.low_confidence_threshold ?? 0.7;
-    const thumb = c.thumb ? `<img class="thumb" src="${c.thumb}" alt="">` : `<i class="bi bi-file-earmark-x me-2 text-secondary"></i>`;
+    const thumb = c.thumb ? `<img class="thumb" src="${c.thumb}" alt="">` : "";
     const truth = c.true_class != null ? `${c.true_class} ${esc(c.true_label)}` : c.input ? esc(c.input) : "–";
     const pred = c.predicted != null ? `${c.predicted} ${esc(c.label)}` : c.suite === "invalid" ? "Rejected" : "–";
     const conf = typeof c.confidence === "number"
-      ? `<span class="bar ${c.confidence < lowT ? "low" : ""}"><span style="width:${(c.confidence * 100).toFixed(0)}%"></span></span><span class="mono">${c.confidence.toFixed(3)}</span>` : "–";
+      ? `<span class="bar ${c.confidence < thr ? "low" : ""}"><span style="width:${pct(c.confidence)}"></span></span><span class="mono">${c.confidence.toFixed(3)}</span>` : "–";
     const ms = c.median_ms ?? c.ms;
     return `<tr><td><span class="tag">${NAMES[c.suite]}</span></td>
       <td class="text-nowrap">${thumb}${esc(c.name)}</td><td>${truth}</td><td>${pred}</td><td class="text-nowrap">${conf}</td>
@@ -225,12 +263,6 @@
   /* ---------- controls ---------- */
   document.querySelectorAll(".suite").forEach((b) => b.addEventListener("click", () => run([b.dataset.suite])));
   $("runAll").addEventListener("click", () => run(SUITES));
-  $("reset").addEventListener("click", () => {
-    SUITES.forEach((s) => { delete results[s]; const st = document.querySelector(`[data-st="${s}"]`); st.className = "st"; st.textContent = ""; });
-    $("progress").style.width = "0%"; $("sMs").textContent = "–";
-    timeChart.data.labels = []; timeChart.data.datasets[0].data = []; timeChart.update();
-    render(); log("Results reset", "warn");
-  });
   $("filters").addEventListener("click", (e) => {
     if (!e.target.dataset.f) return;
     filter = e.target.dataset.f;
@@ -239,12 +271,15 @@
   });
   $("clearLog").addEventListener("click", () => ($("log").innerHTML = ""));
   $("download").addEventListener("click", () => {
-    const report = { generated: new Date().toISOString(), model: config, results: Object.fromEntries(SUITES.filter((s) => results[s]).map((s) => [s, { ...results[s], cases: results[s].cases.map(({ thumb, ...c }) => c) }])) };
+    const report = { generated: new Date().toISOString(), confidence_threshold: thr, model: config,
+      results: Object.fromEntries(SUITES.filter((s) => results[s]).map((s) => [s, { ...results[s], cases: results[s].cases.map(({ thumb, ...c }) => c) }])) };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
     a.download = "traffic_sign_test_report.json";
     a.click();
   });
 
-  loadInfo();
+  thr = parseFloat($("threshold").value);
+  applyThreshold();
+  loadInfo().then((ok) => ok && run(SUITES));   // tests run automatically when the page opens
 })();
