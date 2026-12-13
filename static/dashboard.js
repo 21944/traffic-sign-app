@@ -108,20 +108,27 @@
     $("predErr").hidden = true;
     const isImg = f.type.startsWith("image/");
     const url = isImg ? URL.createObjectURL(f) : null;
+    if (url) { $("preview").src = url; $("preview").hidden = false; $("dropText").hidden = true; }
+    drop.classList.remove("locked");
+    drop.classList.add("scanning");
+    const minScan = new Promise((res) => setTimeout(res, 700));   // let the scan animation be seen
     const fd = new FormData();
     fd.append("image", f, f.name);
     const t = performance.now();
     try {
       const r = await fetch("/api/predict", { method: "POST", body: fd });
       const data = await r.json();
+      await minScan;
+      drop.classList.remove("scanning");
       if (!r.ok) {
+        $("preview").hidden = true; $("dropText").hidden = false;
         $("predErr").innerHTML = `<i class="bi bi-x-octagon"></i> ${esc(data.error)}`;
         $("predErr").hidden = false;
         log(`Rejected ${f.name}: ${data.error}`, "warn");
         return;
       }
       current = { ...data, name: f.name, url, roundtrip: Math.round(performance.now() - t), time: now() };
-      $("preview").src = url; $("preview").hidden = !url; $("dropText").hidden = !!url;
+      drop.classList.add("locked");
       history.unshift(current);
       if (history.length > 20) history.pop();
       $("sCount").textContent = history.length;
@@ -129,6 +136,7 @@
       renderHistory();
       log(`${f.name} → ${data.class_id} ${data.label} (${pct(data.confidence)}, ${data.inference_ms} ms)`, data.confidence < thr ? "warn" : "ok");
     } catch (e) {
+      drop.classList.remove("scanning");
       $("predErr").textContent = "Could not reach the server.";
       $("predErr").hidden = false;
       log("Prediction failed: server not reachable", "err");
@@ -212,7 +220,7 @@
     const passed = cases.filter((c) => c.passed).length, failed = cases.length - passed;
     if (cases.length) { $("sPass").textContent = passed; $("sTotal").textContent = ` / ${cases.length}`; }
     const timing = results.timing?.cases[0];
-    if (timing) $("sMs").textContent = timing.median_ms.toFixed(1);
+    if (timing) { $("sMs").textContent = timing.median_ms.toFixed(1); $("hMs").textContent = timing.median_ms.toFixed(1); }
 
     const shown = cases.filter((c) => filter === "all" || c.suite === filter);
     if (shown.length) $("rows").innerHTML = shown.map(row).join("");

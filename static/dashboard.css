@@ -31,7 +31,7 @@ body { margin: 0; min-height: 100vh; font-family: Inter, system-ui, sans-serif; 
 .drop:hover, .drop.over { border-color: var(--accent); background: #18213a; color: var(--text); }
 .drop i { font-size: 2rem; color: var(--accent); }
 .drop small { display: block; margin-top: 4px; font-size: .74rem; }
-.drop img { max-height: 180px; max-width: 100%; border-radius: 8px; image-rendering: pixelated; }
+.drop img { width: 70%; max-width: 190px; height: auto; max-height: 190px; object-fit: contain; border-radius: 8px; image-rendering: pixelated; }
 .empty-state { color: var(--muted); font-size: .88rem; padding: 18px 4px; }
 .pred-class { font-family: "JetBrains Mono", monospace; font-size: .78rem; padding: 3px 8px; border-radius: 6px; background: #1f2840; color: #b9c6ff; font-weight: 700; }
 .pred-label { font-size: 1.45rem; font-weight: 700; margin-bottom: 8px; }
@@ -59,12 +59,12 @@ body { margin: 0; min-height: 100vh; font-family: Inter, system-ui, sans-serif; 
 .form-range::-webkit-slider-runnable-track { background: #222a3c; }
 .form-range::-moz-range-track { background: #222a3c; }
 
-.history { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow-y: auto; }
-.h-item { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line2); animation: slide .25s ease both; }
+.history { display: flex; flex-direction: column; gap: 8px; max-height: 330px; overflow-y: auto; overflow-x: hidden; }
+.h-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line2); animation: slide .25s ease both; }
 @keyframes slide { from { opacity: 0; transform: translateY(-6px); } }
 .h-item img { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; background: #0b0f19; image-rendering: pixelated; }
 .h-item .n { font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.h-item .s { font-size: .74rem; color: var(--muted); }
+.h-item .s { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .h-item .c { text-align: right; font-family: "JetBrains Mono", monospace; font-size: .8rem; }
 
 .verdict { font-size: .72rem; font-weight: 700; letter-spacing: .06em; padding: 4px 9px; border-radius: 6px; background: #222a3c; color: var(--muted); }
@@ -124,3 +124,54 @@ body { margin: 0; min-height: 100vh; font-family: Inter, system-ui, sans-serif; 
 .toast-x.ok { border-color: rgba(47, 191, 134, .5); } .toast-x.err { border-color: rgba(240, 82, 106, .5); }
 @media (max-width: 992px) { .suites { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 576px) { .suites { grid-template-columns: 1fr; } }
+
+/* ---------- 3D sign logo ---------- */
+.sign3d { width: 44px; height: 44px; perspective: 260px; flex: none; }
+.sign3d-body { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: swivel 6s ease-in-out infinite; }
+.sign3d-face, .sign3d-back { position: absolute; inset: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+.sign3d-back { background: #6b0f1d; transform: translateZ(-5px); filter: brightness(.7); }
+.sign3d-face { display: grid; place-items: center; background: #fff; transform: translateZ(0); }
+.sign3d-face::before { content: ""; position: absolute; inset: 3px; clip-path: inherit; background: radial-gradient(circle at 35% 28%, #ff6b7d, #d81f3a 55%, #8e0f22); }
+.sign3d-face::after { content: ""; position: absolute; inset: 0; clip-path: inherit; background: linear-gradient(115deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,0) 40%); animation: glint 6s ease-in-out infinite; }
+.sign3d-face span { position: relative; z-index: 1; color: #fff; font-weight: 800; font-size: 10px; letter-spacing: .02em; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+.sign3d::after { content: ""; display: block; width: 30px; height: 6px; margin: 2px auto 0; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(3px); animation: shadow 6s ease-in-out infinite; }
+@keyframes swivel { 0%, 100% { transform: rotateY(-32deg) rotateX(6deg); } 50% { transform: rotateY(32deg) rotateX(-4deg); } }
+@keyframes glint { 0%, 100% { opacity: .25; transform: translateX(-20%); } 50% { opacity: .8; transform: translateX(20%); } }
+@keyframes shadow { 0%, 100% { transform: scaleX(.8); } 50% { transform: scaleX(1.05); } }
+
+/* ---------- hero with live weather scene ---------- */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: stretch; background: linear-gradient(135deg, #121a2e, #121826 60%); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.hero-text { display: flex; flex-direction: column; justify-content: center; padding: 6px 8px; }
+.eyebrow { display: flex; align-items: center; gap: 8px; color: #b9c6ff; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.dotlive { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 rgba(240, 82, 106, .6); animation: live 1.6s infinite; display: inline-block; }
+@keyframes live { 70% { box-shadow: 0 0 0 7px rgba(240, 82, 106, 0); } }
+.hero h2 { font-size: 1.55rem; font-weight: 700; margin: 10px 0 8px; line-height: 1.25; }
+.hero p { color: #a3abbf; font-size: .9rem; margin: 0 0 14px; max-width: 520px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { font-size: .78rem; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: #18213a; border: 1px solid var(--line); color: #c3c9d8; }
+.chips i { color: var(--accent); margin-right: 3px; }
+.hero-scene { position: relative; min-height: 210px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line2); background: #0b0f19; }
+.hero-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-tag { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; padding: 6px 10px; border-radius: 8px; background: rgba(11, 15, 25, .75); backdrop-filter: blur(6px); border: 1px solid var(--line); }
+.scene-tag i { color: var(--accent); }
+.scene-tag .sep { color: var(--muted); }
+.scene-note { position: absolute; right: 10px; top: 8px; color: rgba(255, 255, 255, .45); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* ---------- live scan over the uploaded image ---------- */
+.drop { position: relative; overflow: hidden; perspective: 600px; }
+.drop img { transition: transform .15s ease-out, box-shadow .2s; box-shadow: 0 14px 30px rgba(0, 0, 0, .45); }
+.scan-frame, .scan-line { position: absolute; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.scan-frame { inset: 14px; background:
+  linear-gradient(var(--accent), var(--accent)) top left / 22px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) top left / 2px 22px no-repeat,
+  linear-gradient(var(--accent), var(--accent)) top right / 22px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) top right / 2px 22px no-repeat,
+  linear-gradient(var(--accent), var(--accent)) bottom left / 22px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom left / 2px 22px no-repeat,
+  linear-gradient(var(--accent), var(--accent)) bottom right / 22px 2px no-repeat, linear-gradient(var(--accent), var(--accent)) bottom right / 2px 22px no-repeat; }
+.scan-line { left: 14px; right: 14px; top: 14px; height: 2px; background: linear-gradient(90deg, transparent, #8fa5ff, transparent); box-shadow: 0 0 14px 3px rgba(91, 124, 250, .55); }
+.drop.scanning .scan-frame, .drop.scanning .scan-line, .drop.locked .scan-frame { opacity: 1; }
+.drop.scanning .scan-line { animation: scan 0.9s ease-in-out infinite alternate; }
+@keyframes scan { to { top: calc(100% - 16px); } }
+.drop.locked .scan-frame { animation: lock .5s ease-out; }
+@keyframes lock { from { inset: 2px; opacity: .3; } }
+
+@media (max-width: 992px) { .hero { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sign3d-body, .sign3d-face::after, .sign3d::after, .dotlive, .status-pill .dot, .drop.scanning .scan-line { animation: none; } }
