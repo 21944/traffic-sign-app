@@ -24,7 +24,7 @@ A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign 
 | `results/` | Testing evidence written by `scripts/run_all_checks.py` (tests, parity, unseen inputs, CPU timing, summary) and the interface screenshots. |
 | `Start Traffic Sign App.bat`, `start_app.ps1`, `stop_app.ps1`, `Stop Traffic Sign App.bat` | Windows one-click launcher: first run creates `.venv` and installs packages, then starts the app and opens the browser. |
 | `.devcontainer/` | GitHub Codespaces setup, so the app can be run in the browser without installing anything. |
-| `signal_controller.py`, `signal_dashboard.py`, `templates/signal.html`, `static/signal.*` | Traffic Signal Testing Dashboard (see below): state machine + test validator, Flask routes, and the single dark-theme page. |
+| `evaluation.py`, `dashboard.py`, `templates/dashboard.html`, `static/dashboard.*` | Testing Dashboard (see below): the four test suites, the Flask routes and the single dark-theme page. |
 
 ## 1. Export the model from Colab (once)
 
@@ -83,16 +83,19 @@ python scripts/time_inference.py    # time for one prediction on this machine's 
 
 `parity_check.py` sends the images through the real `/api/predict` route. To check against a running server instead, start `python app.py` in one terminal and run `python scripts/parity_check.py --url http://127.0.0.1:5000` in another.
 
-## Traffic Signal Testing Dashboard
+## Testing Dashboard
 
-A second, single-page tool in the same Flask app: **http://127.0.0.1:5000/signal** (started by the same `python app.py`).
+A single dark-theme page in the same Flask app that tests the traffic sign model: **http://127.0.0.1:5000/dashboard** (started by the same `python app.py`; the classifier page links to it).
 
-- **Simulator:** a vertical traffic light cycling RED (10 s) → GREEN (10 s) → YELLOW (3 s) → RED, with a live countdown.
-- **Controls:** Start, Stop and Reset; manual Red / Yellow / Green buttons, locked while the automatic test runs so manual and automatic control never conflict.
-- **Testing:** every transition is a test case with three checks — correct sequence, correct duration (±0.25 s) and controller response time (≤ 1000 ms). Manual changes are checked too, so skipping YELLOW (GREEN → RED) is recorded as a failure.
-- **Statistics, activity log and final report:** cycles, passed/failed tests, average response time, a colour-coded log with timestamps, and a PASS/FAIL report when the test is stopped.
+- **Try an image:** drag in a cropped sign image to get the predicted class, confidence, top-5 chart and CPU time. Invalid files are rejected with a message.
+- **Test suites:** run each one, or all four together:
+  - **Parity:** the 3 images in `parity/inputs/`; the app's 43 probabilities must equal the notebook's (`parity/notebook_probs.json`) to 3 decimal places.
+  - **Unseen signs:** every image in `unseen/` (not from GTSRB); the expected class for each is in `unseen/expected.json`.
+  - **Invalid input:** wrong file type, empty file, corrupt image, 4×4 px image and a file with no extension must each be rejected with a message, never a crash.
+  - **CPU timing:** 50 predictions; the median must be under 1000 ms.
+- **Results:** table with thumbnails and PASS/FAIL per check, pass/fail, confidence and timing charts, an activity log and a final PASS/FAIL report you can download as JSON.
 
-The timing logic runs in Python (`signal_controller.py`); the page polls `GET /api/signal/state` and sends `POST /api/signal/start|stop|reset|manual`. Invalid requests return a JSON error (400) and conflicting ones (e.g. manual control during an automatic test) return 409. Tests: `python -m pytest tests/test_signal.py -v`.
+The checks are in `evaluation.py` (no Flask code) and the routes in `dashboard.py`: `GET /api/dashboard/info` and `POST /api/dashboard/run/<parity|unseen|invalid|timing>`. Tests: `python -m pytest tests/test_dashboard.py -v`.
 
 ## JSON API
 
