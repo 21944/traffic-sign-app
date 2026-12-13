@@ -18,7 +18,7 @@ A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign 
 |---|---|
 | `app.py` | Flask routes only (HTTP in, JSON out). No PyTorch code. |
 | `inference.py` | Input validation, preprocessing identical to the notebook's `eval_transform`, model loading and prediction. |
-| `templates/dashboard.html`, `static/dashboard.*` | The single-page interface (HTML, CSS, JavaScript). |
+| `templates/dashboard.html`, `static/dashboard.*`, `static/scene.js` | The single-page interface (HTML, CSS, JavaScript) and the animated weather scene in its header. |
 | `model/` | Artefacts exported from Colab: `resnet18_gtsrb.pt` (weights), `config.json`, `labels.json`. |
 | `parity/` | Three validation images and the notebook's probabilities for them (`notebook_probs.json`). |
 | `unseen/` | Images that are **not** from GTSRB, used to test the app on new inputs. |
