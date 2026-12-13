@@ -17,7 +17,7 @@ from inference import ALLOWED_EXTENSIONS, InvalidInputError, TrafficSignClassifi
 
 def main():
     clf = TrafficSignClassifier()
-    files = sorted(p for p in (ROOT / "unseen").iterdir() if p.is_file() and not p.name.startswith(".") and p.suffix.lower() != ".md")
+    files = sorted(p for p in (ROOT / "unseen").iterdir() if p.is_file() and not p.name.startswith(".") and p.suffix.lower() not in {".md", ".json"})
     if not files:
         print("No files in unseen/. Add at least three images that are not from GTSRB.")
         return
