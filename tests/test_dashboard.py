@@ -20,15 +20,16 @@ def client():
     return app.test_client()
 
 
-def test_dashboard_page_loads(client):
-    r = client.get("/dashboard")
+def test_application_is_the_home_page(client):
+    r = client.get("/")
     assert r.status_code == 200
-    assert b"Weather-Robust Traffic Sign Recognition" in r.data
+    assert b"Weather-Robust Traffic Sign Recognition" in r.data and b'id="threshold"' in r.data
 
 
-def test_old_signal_address_redirects(client):
-    r = client.get("/signal")
-    assert r.status_code == 302 and r.headers["Location"].endswith("/dashboard")
+@pytest.mark.parametrize("old", ["/dashboard", "/signal"])
+def test_old_addresses_redirect_home(client, old):
+    r = client.get(old)
+    assert r.status_code == 302 and r.headers["Location"].endswith("/")
 
 
 def test_info(client):

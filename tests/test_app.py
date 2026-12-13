@@ -37,10 +37,10 @@ def test_health(client):
     assert client.get("/health").get_json()["status"] == "ok"
 
 
-def test_index_page_loads(client):
+def test_home_page_is_the_application(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert b"What this system is for" in r.data
+    assert b"Weather-Robust Traffic Sign Recognition" in r.data and b"must not be used for real driving" in r.data
 
 
 def test_valid_image_returns_prediction(client):
@@ -59,12 +59,6 @@ def test_rgba_and_greyscale_images_are_accepted(client):
         buf = io.BytesIO()
         Image.new(mode, (40, 40)).save(buf, format="PNG")
         assert post(client, buf.getvalue(), f"sign_{mode}.png").status_code == 200
-
-
-def test_html_result_page_shows_prediction_and_purpose(client):
-    r = post(client, png_bytes(), "sign.png", route="/predict")
-    assert r.status_code == 200
-    assert b"Confidence" in r.data and b"What this system is for" in r.data
 
 
 # ---------- invalid input: message, not crash ----------
@@ -87,12 +81,6 @@ def test_no_file_selected(client):
     r = client.post("/api/predict", data={}, content_type="multipart/form-data")
     assert r.status_code == 400
     assert "No file" in r.get_json()["error"]
-
-
-def test_invalid_input_on_html_route_shows_message(client):
-    r = post(client, b"plain text", "notes.txt", route="/predict")
-    assert r.status_code == 400
-    assert b"Could not classify this file" in r.data
 
 
 def test_oversized_upload_returns_413(client):
