@@ -18,22 +18,22 @@
 
   <rect class="box" x="30" y="90" width="210" height="200"/>
   <text class="t" x="45" y="122">Browser</text>
-  <text class="f" x="45" y="146">templates/*.html</text>
-  <text class="f" x="45" y="166">static/style.css</text>
-  <text class="d" x="45" y="196">Upload form; shows</text>
-  <text class="d" x="45" y="214">prediction, confidence,</text>
-  <text class="d" x="45" y="232">top-5 table, low-confidence</text>
-  <text class="d" x="45" y="250">warning, purpose statement</text>
+  <text class="f" x="45" y="146">templates/dashboard.html</text>
+  <text class="f" x="45" y="166">static/dashboard.css, .js</text>
+  <text class="d" x="45" y="196">One page: upload, prediction,</text>
+  <text class="d" x="45" y="214">confidence + threshold slider,</text>
+  <text class="d" x="45" y="232">top-5, live tests, charts,</text>
+  <text class="d" x="45" y="250">purpose statement</text>
 
   <rect class="box" x="320" y="90" width="250" height="200"/>
   <text class="t" x="335" y="122">Flask routes</text>
-  <text class="f" x="335" y="146">app.py</text>
-  <text class="d" x="335" y="174">GET  /  upload page</text>
-  <text class="d" x="335" y="194">POST /predict → HTML</text>
-  <text class="d" x="335" y="214">POST /api/predict → JSON</text>
+  <text class="f" x="335" y="146">app.py, dashboard.py</text>
+  <text class="d" x="335" y="174">GET  /  application page</text>
+  <text class="d" x="335" y="194">POST /api/predict → JSON</text>
+  <text class="d" x="335" y="214">POST /api/dashboard/run/…</text>
   <text class="d" x="335" y="234">GET  /health</text>
   <text class="d" x="335" y="262">HTTP only: reads upload,</text>
-  <text class="d" x="335" y="280">5 MB limit, error pages</text>
+  <text class="d" x="335" y="280">5 MB limit, JSON errors</text>
 
   <rect class="box" x="610" y="90" width="270" height="200"/>
   <text class="t" x="625" y="122">Inference module</text>
