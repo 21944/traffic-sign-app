@@ -114,6 +114,8 @@ a { color: inherit; }
 .topk .b { height: 4px; border-radius: 4px; background: var(--line2); overflow: hidden; }
 .topk .b span { display: block; height: 100%; background: var(--accent); }
 .topk .p { text-align: right; font-variant-numeric: tabular-nums; }
+.purpose-note { display: flex; gap: 8px; margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--line); color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.purpose-note i { color: var(--accent); }
 .err-box { display: flex; gap: 8px; padding: 12px 14px; border-radius: 8px; background: var(--red-soft); border: 1px solid rgba(239, 68, 68, .3); color: #fca5a5; font-size: .85rem; }
 .threshold { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .threshold label { font-weight: 600; font-size: .8rem; color: var(--text2); }

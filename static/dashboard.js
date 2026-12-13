@@ -118,16 +118,18 @@
     try {
       const r = await fetch("/api/predict", { method: "POST", body: fd });
       const data = await r.json();
+      const roundtrip = Math.round(performance.now() - t);   // measured before the animation pause
       await minScan;
       drop.classList.remove("scanning");
       if (!r.ok) {
         $("preview").hidden = true; $("dropText").hidden = false;
+        current = null; $("predOut").hidden = true; $("predEmpty").hidden = true;
         $("predErr").innerHTML = `<i class="bi bi-x-octagon"></i> ${esc(data.error)}`;
         $("predErr").hidden = false;
         log(`Rejected ${f.name}: ${data.error}`, "warn");
         return;
       }
-      current = { ...data, name: f.name, url, roundtrip: Math.round(performance.now() - t), time: now() };
+      current = { ...data, name: f.name, url, roundtrip, time: now() };
       drop.classList.add("locked");
       history.unshift(current);
       if (history.length > 20) history.pop();
