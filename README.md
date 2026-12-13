@@ -2,6 +2,10 @@
 
 Deep Learning Applications · Milestone 3 · Venkateswaramma Cherukumalli (A00104996)
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/21944/traffic-sign-app?quickstart=1)
+
+Click the button to run the app in your browser, with nothing to install. The Codespace installs the packages (a few minutes the first time), starts the app by itself and opens it in a new tab. If the tab does not open, use the **Ports** tab → port 5000 → globe icon.
+
 A small Flask application that serves the fine-tuned **ResNet-18** traffic-sign classifier trained in Milestone 2 on the German Traffic Sign Recognition Benchmark (GTSRB, 43 classes). Everything happens on one page: upload a cropped image of a sign to get the predicted class, its confidence and the top 5 classes, set the confidence threshold with a slider, and see the model tests (parity, unseen signs, invalid input, CPU timing), which run automatically when the page opens.
 
 > **Research prototype.** It classifies one already-cropped image of a German traffic sign into one of 43 classes. It always answers with one of those classes, even for images that are not signs, and it must not be used for real driving decisions.
@@ -38,7 +42,7 @@ Requires Python 3.10 or newer.
 
 **Windows, one click:** double-click `Start Traffic Sign App.bat`. The first run creates `.venv` and installs the packages (a few minutes); after that it starts in seconds and opens the browser. Double-click `Stop Traffic Sign App.bat` to stop it.
 
-**GitHub Codespaces (no installation):** on the repository page choose **Code → Codespaces → Create codespace on main**, wait for the setup to finish, then run `python app.py` in the terminal and open the forwarded port 5000.
+**GitHub Codespaces (no installation):** click **Open in GitHub Codespaces** at the top of this page. The app starts automatically (`.devcontainer/devcontainer.json` runs `python app.py` each time you open the Codespace) and the page opens on port 5000. If a tab does not open, use **Ports → 5000 → globe icon**.
 
 **Manual, any operating system:**
 
