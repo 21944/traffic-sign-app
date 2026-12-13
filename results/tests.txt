@@ -1,28 +1,37 @@
 # Invalid and valid inputs (pytest)
 # Command: python -m pytest -v tests
-# Run: 2026-12-12 22:05
+# Run: 2026-12-13 19:13
 
 ============================= test session starts ==============================
-platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python
 cachedir: .pytest_cache
-rootdir: /workspaces/traffic-sign-app
-plugins: platformdirs-4.14.10
-collecting ... collected 15 items
+rootdir: /home/claude/v6
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 24 items
 
-tests/test_app.py::test_health PASSED                                    [  6%]
-tests/test_app.py::test_index_page_loads PASSED                          [ 13%]
-tests/test_app.py::test_valid_image_returns_prediction PASSED            [ 20%]
-tests/test_app.py::test_rgba_and_greyscale_images_are_accepted PASSED    [ 26%]
-tests/test_app.py::test_html_result_page_shows_prediction_and_purpose PASSED [ 33%]
-tests/test_app.py::test_invalid_inputs_return_400_with_message[hello, I am a text file-notes.txt-not supported] PASSED [ 40%]
-tests/test_app.py::test_invalid_inputs_return_400_with_message[%PDF-1.4 fake-document.pdf-not supported] PASSED [ 46%]
-tests/test_app.py::test_invalid_inputs_return_400_with_message[-empty.png-empty] PASSED [ 53%]
-tests/test_app.py::test_invalid_inputs_return_400_with_message[this is not really a png-fake.png-could not be read] PASSED [ 60%]
-tests/test_app.py::test_invalid_inputs_return_400_with_message[\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x000\x00\x00\x000\x08\x02\x00\x00\x00\xd8`n\xd0\x00\x00\x00JIDATx\x9c\xed\xce!\x01\x00!\x00\x001 \x08\xfd\xa3\x10\x0b\xff\xe6-truncated.png-could not be read] PASSED [ 66%]
-tests/test_app.py::test_invalid_inputs_return_400_with_message[\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x04\x00\x00\x00\x04\x08\x02\x00\x00\x00&\x93\t)\x00\x00\x00\x14IDATx\x9cc<!'\xc7\x00\x03L\x0cH\x007\x07\x004v\x01\x0c\xafj\xb9\xb5\x00\x00\x00\x00IEND\xaeB`\x82-tiny.png-too small] PASSED [ 73%]
-tests/test_app.py::test_invalid_inputs_return_400_with_message[data6-noextension-no extension] PASSED [ 80%]
-tests/test_app.py::test_no_file_selected PASSED                          [ 86%]
-tests/test_app.py::test_invalid_input_on_html_route_shows_message PASSED [ 93%]
-tests/test_app.py::test_oversized_upload_returns_413 PASSED              [100%]
+tests/test_app.py::test_health PASSED                                    [  4%]
+tests/test_app.py::test_home_page_is_the_application PASSED              [  8%]
+tests/test_app.py::test_valid_image_returns_prediction PASSED            [ 12%]
+tests/test_app.py::test_rgba_and_greyscale_images_are_accepted PASSED    [ 16%]
+tests/test_app.py::test_invalid_inputs_return_400_with_message[text-file] PASSED [ 20%]
+tests/test_app.py::test_invalid_inputs_return_400_with_message[pdf-file] PASSED [ 25%]
+tests/test_app.py::test_invalid_inputs_return_400_with_message[empty-file] PASSED [ 29%]
+tests/test_app.py::test_invalid_inputs_return_400_with_message[fake-png] PASSED [ 33%]
+tests/test_app.py::test_invalid_inputs_return_400_with_message[truncated-png] PASSED [ 37%]
+tests/test_app.py::test_invalid_inputs_return_400_with_message[tiny-4x4] PASSED [ 41%]
+tests/test_app.py::test_invalid_inputs_return_400_with_message[no-extension] PASSED [ 45%]
+tests/test_app.py::test_no_file_selected PASSED                          [ 50%]
+tests/test_app.py::test_oversized_upload_returns_413 PASSED              [ 54%]
+tests/test_dashboard.py::test_application_is_the_home_page PASSED        [ 58%]
+tests/test_dashboard.py::test_old_addresses_redirect_home[/dashboard] PASSED [ 62%]
+tests/test_dashboard.py::test_old_addresses_redirect_home[/signal] PASSED [ 66%]
+tests/test_dashboard.py::test_info PASSED                                [ 70%]
+tests/test_dashboard.py::test_suite_passes[parity] PASSED                [ 75%]
+tests/test_dashboard.py::test_suite_passes[unseen] PASSED                [ 79%]
+tests/test_dashboard.py::test_suite_passes[invalid] PASSED               [ 83%]
+tests/test_dashboard.py::test_parity_to_three_decimals PASSED            [ 87%]
+tests/test_dashboard.py::test_invalid_inputs_get_messages PASSED         [ 91%]
+tests/test_dashboard.py::test_timing PASSED                              [ 95%]
+tests/test_dashboard.py::test_unknown_suite PASSED                       [100%]
 
-============================== 15 passed in 3.37s ==============================
+============================== 24 passed in 3.13s ==============================

@@ -1,6 +1,6 @@
 # Milestone 3 testing evidence
 
-Run on 2026-12-12 22:05 | Linux 6.8.0-1070-azure | x86_64 | Python 3.11.18
+Run on 2026-12-13 19:13 | Linux 6.18.44-fc-v1607 | x86_64 | Python 3.13.18
 
 | Check | Outcome | Full output |
 |---|---|---|
